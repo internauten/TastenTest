@@ -20,7 +20,7 @@ Short Press, Long Press und Klick-Ende und stellt diese Ereignisse dem Pi als I2
 | [hardware/](hardware/) | KiCad-Projekt (Schaltplan, Symbol, Leiterplatte) und Stückliste `BOM.csv` |
 | [schema.svg](schema.svg) | Übersichtsschema (Blockdiagramm der Verdrahtung) |
 | [firmware_esp32c6/](firmware_esp32c6/) | Firmware für die ESP32-C6-Variante (Arduino-ESP32) |
-| [hardware-esp32c6/](hardware-esp32c6/) | KiCad-Schaltplan und Stückliste der ESP32-C6-Variante |
+| [hardware-esp32c6/](hardware-esp32c6/) | KiCad-Projekt (Schaltplan, Leiterplatte) und Stückliste der ESP32-C6-Variante |
 
 ## Funktionsweise
 
@@ -193,11 +193,11 @@ Taste 2: RELEASE
 ## Variante ESP32-C6
 
 Gleiche Funktion und gleiches I2C-Protokoll, aber mit einem **ESP32-C6-MINI-1-N4** (Modul mit 4 MB Flash und PCB-Antenne) statt des Pico.
-Schaltplan und Stückliste liegen in [hardware-esp32c6/](hardware-esp32c6/), die Firmware in [firmware_esp32c6/](firmware_esp32c6/).
+Das KiCad-Projekt (Schaltplan, Leiterplatte) und die Stückliste liegen in [hardware-esp32c6/](hardware-esp32c6/), die Firmware in [firmware_esp32c6/](firmware_esp32c6/).
 Das Pi-Skript [raspi/tasten.py](raspi/tasten.py) bleibt unverändert.
 
 > **Status:** Der Schaltplan wurde mit dem KiCad-ERC geprüft (0 Fehler, 1 Warnung `lib_symbol_mismatch` beim AP2112K, behebbar mit *Symbole aus Bibliothek aktualisieren*).
-> Die Firmware ist nicht kompiliert und **nicht auf Hardware getestet**. Eine Leiterplatte (`.kicad_pcb`) gibt es noch nicht.
+> Die Leiterplatte ist geroutet (siehe unten). Die Firmware ist nicht kompiliert und **nicht auf Hardware getestet**.
 
 ### Verdrahtung
 
@@ -219,6 +219,16 @@ Die Strapping-Pins IO4, IO5, IO8 und IO15 bleiben frei. Alle Pegel sind 3,3 V. D
 - **Reset und Boot:** EN hat einen 10-kΩ-Pull-up und 1 µF nach GND, dazu die Reset-Taste SW9. SW10 zieht IO9 beim Reset auf GND und startet so den Download-Modus.
 - **USB-C:** Der C6 hat ein natives USB-Serial/JTAG. Ein USB-UART-Baustein ist nicht nötig. CC1 und CC2 haben je 5,1 kΩ nach GND.
 - **Tasten:** Wie beim Pico gibt es optional 100 nF parallel zu jedem Taster.
+
+### Leiterplatte (KiCad)
+
+- Projekt: [hardware-esp32c6/TastenTest_ESP32C6.kicad_pro](hardware-esp32c6/TastenTest_ESP32C6.kicad_pro), Schaltplan `TastenTest_ESP32C6.kicad_sch`, Leiterplatte `TastenTest_ESP32C6.kicad_pcb`, Stückliste `BOM.csv`.
+- Format 166 × 70 mm, zweilagig, mit GND-Fläche auf beiden Seiten und vier M3-Befestigungslöchern.
+- Oben sitzen die 8 Tasten im Raster von 18 mm mit ihren Entprell-Kondensatoren darunter. Unten links liegen J1 und die Spannungsversorgung, an der unteren Kante die USB-C-Buchse J2.
+- Das Modul U1 sitzt rechts. Die **Antenne ragt über die Platinenkante**, die Keep-out-Zone des Moduls liegt außerhalb der Platine. In der Randzone von 5,4 mm entlang der rechten Kante darf kein Kupfer liegen.
+- Die Footprints sind über die Netzliste mit dem Schaltplan verknüpft. Änderungen am Schaltplan lassen sich mit *Aktualisieren von Leiterplatte aus Schaltplan* (F8) übernehmen.
+
+**Stand:** Die Leiterplatte ist geroutet. Der KiCad-DRC meldet keine unverbundenen Elemente und keine Fehler, nur 2 × `silk_edge_clearance` am Modul (der Silkscreen des Moduls reicht an die Platinenkante). Die Leiterplatte ist noch nicht gefertigt und **nicht auf Hardware getestet**.
 
 ### Firmware
 
