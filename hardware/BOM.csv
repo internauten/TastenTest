@@ -1,0 +1,7 @@
+Referenz,Anzahl,Wert,Footprint,Bemerkung
+U1,1,Raspberry Pi Pico (SMD-Lötung / Castellated),Module:RaspberryPi_Pico_SMD,Modul auf die Platine löten
+SW1-SW8,8,Taster 6x6 mm THT,Button_Switch_THT:SW_PUSH_6mm,
+C1-C8,8,100 nF,Capacitor_SMD:C_0805_2012Metric,optional (Entprellung parallel zu Taster)
+C9,1,10 µF,Capacitor_SMD:C_1206_3216Metric,Puffer an VSYS
+D1,1,SS14 (Schottky 1 A),Diode_SMD:D_SMA,Pi-5V -> VSYS; schützt Pi bei USB am Pico
+J1,1,Stiftleiste 1x5 RM 2.54,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,Anschluss zum Pi

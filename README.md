@@ -1,0 +1,195 @@
+# TastenTest
+
+Tastenfeld mit 8 Tasten, das seine Ereignisse per **I2C** an einen Raspberry Pi überträgt.
+Ein Raspberry Pi Pico (oder Pico 2) liest die Tasten, entprellt sie, erkennt Klick-Beginn,
+Short Press, Long Press und Klick-Ende und stellt diese Ereignisse dem Pi als I2C-Slave bereit.
+
+> **Hinweis:** I2S ist ein Audio-Bus und für Tastenereignisse ungeeignet. Verwendet wird deshalb I2C.
+
+> **Status:** Firmware, Pi-Skript und Schaltplan sind geschrieben, aber noch **nicht auf Hardware getestet**.
+> Der Schaltplan wurde mit dem KiCad-ERC geprüft (0 Fehler).
+
+## Inhalt
+
+| Pfad | Beschreibung |
+|---|---|
+| [firmware/firmware.ino](firmware/firmware.ino) | Pico-Firmware (Arduino-Pico) |
+| [raspi/tasten.py](raspi/tasten.py) | Python-Beispiel für den Pi: liest die Ereignisse aus |
+| [hardware/](hardware/) | KiCad-Projekt (Schaltplan, Symbol, Leiterplatte) und Stückliste `BOM.csv` |
+| [schema.svg](schema.svg) | Übersichtsschema (Blockdiagramm der Verdrahtung) |
+
+## Funktionsweise
+
+```
+ 8 Tasten ──► Pico (Entprellen, Zustandsautomat, FIFO) ──I2C──► Raspberry Pi
+                          │                                        ▲
+                          └────────── INT (aktiv LOW) ────────────┘
+```
+
+1. Der Pico fragt alle Tasten ab und entprellt sie (20 ms).
+2. Pro Taste erzeugt ein kleiner Zustandsautomat die Ereignisse und legt sie in einen FIFO (64 Einträge).
+3. Sobald der FIFO nicht leer ist, zieht der Pico die Leitung **INT** auf LOW.
+4. Der Pi reagiert auf INT, liest den FIFO per I2C Byte für Byte leer und wertet die Ereignisse aus.
+
+### Ereignisse
+
+| Ereignis | Code | Wann |
+|---|---|---|
+| `PRESS_START` (Klick-Init) | 1 | Taste wird gedrückt (nach Entprellung) |
+| `SHORT_PRESS` | 2 | Taste wird vor Ablauf der Long-Press-Zeit losgelassen |
+| `LONG_PRESS` | 3 | Taste wird länger als 500 ms gehalten (einmalig, noch während sie gedrückt ist) |
+| `RELEASE` (Klick-Ende) | 4 | Taste wird losgelassen (immer, auch nach Long Press) |
+| `DOUBLE_CLICK` | 5 | Zweiter kurzer Druck, dessen Beginn höchstens 300 ms nach dem Loslassen des ersten kurzen Drucks lag (nur mit `DOUBLE_CLICK_ENABLED = true`) |
+
+### Betriebsart: schnell oder mit Doppelklick
+
+In [firmware/firmware.ino](firmware/firmware.ino) wählt die Konstante `DOUBLE_CLICK_ENABLED` die Betriebsart:
+
+| | `false` (schnell) | `true` (mit Doppelklick) |
+|---|---|---|
+| `SHORT_PRESS` kommt | sofort beim Loslassen | erst `DOUBLE_MS` (300 ms) nach dem Loslassen |
+| `DOUBLE_CLICK` | gibt es nicht | ja |
+| kurzer Druck | `PRESS_START → SHORT_PRESS → RELEASE` | `PRESS_START → RELEASE`, nach 300 ms `SHORT_PRESS` |
+| Doppelklick | zwei einzelne kurze Drücke | `PRESS_START → RELEASE`, `PRESS_START → DOUBLE_CLICK → RELEASE` (kein `SHORT_PRESS`) |
+| langer Druck | `PRESS_START → LONG_PRESS → RELEASE` | `PRESS_START → LONG_PRESS → RELEASE` |
+
+Hinweise zur Betriebsart mit Doppelklick:
+
+- `RELEASE` (Klick-Ende) kommt weiterhin sofort. Das `SHORT_PRESS` folgt also **nach** dem `RELEASE`.
+- Folgt auf einen kurzen Klick ein langer Druck, wird das wartende `SHORT_PRESS` des ersten Klicks unmittelbar vor `LONG_PRESS` gesendet.
+- Ein dritter schneller Klick löst kein weiteres `DOUBLE_CLICK` aus. Erst der vierte bildet mit dem dritten wieder einen Doppelklick.
+- In der schnellen Betriebsart lässt sich `SHORT_PRESS` erst beim Loslassen bestimmen und kommt deshalb unmittelbar vor `RELEASE`.
+
+### I2C-Protokoll
+
+- Der Pico ist **I2C-Slave** mit der Adresse `0x42`, der Pi der Master.
+- Der Pi liest pro Transaktion **1 Byte**: `(Typ << 4) | Tasten-ID`
+  - Typ: Code aus der Tabelle oben (1–5)
+  - Tasten-ID: 0–7 (Taste 1 = ID 0)
+  - `0x00` bedeutet: FIFO leer
+- Beispiel: `0x23` = `SHORT_PRESS` von Taste 3 (ID 3).
+- Läuft der FIFO über (mehr als 63 ungelesene Ereignisse), werden die neuesten Ereignisse verworfen.
+
+### Wichtige Parameter
+
+In [firmware/firmware.ino](firmware/firmware.ino):
+
+| Konstante | Standard | Bedeutung |
+|---|---|---|
+| `I2C_ADDR` | `0x42` | I2C-Adresse des Pico |
+| `DEBOUNCE_MS` | 20 | Entprellzeit |
+| `LONG_MS` | 500 | Zeit bis `LONG_PRESS` |
+| `DOUBLE_CLICK_ENABLED` | `true` | Doppelklick ein/aus (aus = schnelle Reaktion, siehe oben) |
+| `DOUBLE_MS` | 300 | Maximale Pause zwischen zwei Klicks, zugleich Verzögerung von `SHORT_PRESS` |
+| `BTN_PINS` | GP10–GP17 | Pins der Tasten |
+| `PIN_SDA` / `PIN_SCL` / `PIN_INT` | GP4 / GP5 / GP6 | Bus- und Interrupt-Pins |
+
+In [raspi/tasten.py](raspi/tasten.py): `I2C_BUS` (1), `I2C_ADDR` (0x42), `INT_GPIO` (24) und die Funktion `on_event()` für eigene Logik.
+
+## Hardware
+
+### Verdrahtung
+
+| Signal | Pico | Raspberry Pi |
+|---|---|---|
+| Tasten 0–7 | GP10–GP17 gegen GND | – |
+| SDA | GP4 (Pin 6) | GPIO2 (Pin 3) |
+| SCL | GP5 (Pin 7) | GPIO3 (Pin 5) |
+| INT | GP6 (Pin 9) | GPIO24 (Pin 18) |
+| Versorgung | VSYS (Pin 39) über Diode D1 | 5 V (Pin 2) |
+| GND | GND | GND (z. B. Pin 6) |
+
+Alle Pegel sind 3,3 V, ein Pegelwandler wird nicht benötigt. Die Pull-ups auf SDA/SCL sind auf dem Pi bereits vorhanden.
+
+### Tasten
+
+Jeder Taster verbindet seinen GPIO mit GND. Im Ruhezustand hält der **interne Pull-up** (`INPUT_PULLUP`)
+den Pin auf HIGH, beim Drücken liegt er auf LOW. Ein 100-nF-Kondensator parallel zum Taster
+(zwischen GPIO und GND) dämpft das Prellen. Er ist optional.
+
+### Anschluss J1 (Stiftleiste 1×5 zum Pi)
+
+| J1 | Signal | Pi-Pin |
+|---|---|---|
+| 1 | +5V | Pin 2 (5V) |
+| 2 | GND | Pin 6 |
+| 3 | SDA | Pin 3 (GPIO2) |
+| 4 | SCL | Pin 5 (GPIO3) |
+| 5 | INT | Pin 18 (GPIO24) |
+
+### Stromversorgung
+
+Die 5 V vom Pi gehen über die Schottky-Diode D1 (SS14) an **VSYS** des Pico. C9 (10 µF) puffert VSYS.
+Die Diode verhindert, dass der Pi über den USB-Anschluss des Pico mit Strom gespeist wird, falls dort
+gleichzeitig USB steckt. Der 3V3-Pin des Pico bleibt unbeschaltet.
+
+### Leiterplatte (KiCad)
+
+- Das Projekt liegt in [hardware/](hardware/): `TastenTest.kicad_sch` (Schaltplan), `TastenTest.kicad_pcb` (Leiterplatte), `TastenTest.kicad_sym` (Projektsymbol des Pico), `BOM.csv` (Stückliste).
+- Der Pico wird als **Modul** auf die Leiterplatte gelötet (Castellated-Pads), Footprint `RaspberryPi_Pico_SMD`.
+- Der Footprint gilt für **Pico und Pico 2** gleichermaßen (gleiche Bauform und Belegung). Welches Modul bestückt wird, bestimmt das Board in der Arduino IDE (siehe unten).
+- Der Schaltplan enthält eigene Minimalsymbole. In KiCad unter *Werkzeuge → Symbole aus Bibliothek aktualisieren* lassen sich die Originalsymbole einsetzen, das beseitigt die ERC-Warnungen `lib_symbol_mismatch`.
+
+### Stückliste
+
+| Ref | Anz. | Wert | Footprint |
+|---|---|---|---|
+| U1 | 1 | Raspberry Pi Pico (oder Pico 2) | `Module:RaspberryPi_Pico_SMD` |
+| SW1–SW8 | 8 | Taster 6×6 mm | `Button_Switch_THT:SW_PUSH_6mm` |
+| C1–C8 | 8 | 100 nF | `Capacitor_SMD:C_0805_2012Metric` |
+| C9 | 1 | 10 µF | `Capacitor_SMD:C_1206_3216Metric` |
+| D1 | 1 | SS14 (Schottky) | `Diode_SMD:D_SMA` |
+| J1 | 1 | Stiftleiste 1×5, RM 2,54 | `Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical` |
+
+Die Zuordnung Taster → Pico-Pin: SW1 → GP10, SW2 → GP11, … SW8 → GP17 (Tasten-ID = Nummer − 1).
+
+## Inbetriebnahme
+
+### 1. Firmware auf den Pico
+
+1. In der Arduino IDE den Core **"Raspberry Pi Pico/RP2040/RP2350"** von Earle Philhower (Arduino-Pico) installieren.
+2. Board wählen: *Raspberry Pi Pico* bzw. *Raspberry Pi Pico 2*.
+3. BOOTSEL-Taste am Pico gedrückt halten, USB anstecken, loslassen.
+4. [firmware/firmware.ino](firmware/firmware.ino) öffnen und hochladen.
+
+Das Flashen funktioniert auch auf der fertigen Platine am Pi: USB am Pico und gleichzeitig 5 V vom Pi sind durch D1 abgesichert.
+
+### 2. Raspberry Pi
+
+```bash
+sudo raspi-config               # Interface Options -> I2C aktivieren
+sudo apt install i2c-tools
+pip install smbus2 gpiozero     # ggf. in einem venv
+i2cdetect -y 1                  # 0x42 muss erscheinen
+python3 raspi/tasten.py
+```
+
+Die Ausgabe sieht beim Drücken von Taste 3 (ID 2) so aus:
+
+```
+Taste 2: PRESS_START
+Taste 2: SHORT_PRESS
+Taste 2: RELEASE
+```
+
+## Fehlersuche
+
+| Symptom | Mögliche Ursache |
+|---|---|
+| `i2cdetect` zeigt `0x42` nicht | I2C am Pi nicht aktiviert; SDA/SCL vertauscht; GND nicht verbunden; Firmware nicht geflasht |
+| Tasten reagieren nicht | Taster nicht gegen GND verdrahtet; falsche GPIO-Zuordnung in `BTN_PINS` |
+| Ereignisse kommen nur verzögert (ca. 1 s) | INT-Leitung nicht angeschlossen oder falscher GPIO. Das Skript liest sonst nur per Sicherheits-Timeout |
+| Doppelte oder fehlende Ereignisse | Prellen: `DEBOUNCE_MS` erhöhen, Kondensator parallel zur Taste |
+| Bus hängt gelegentlich | Clock-Stretching/Timing: Bus-Takt am Pi senken, z. B. `dtparam=i2c_arm_baudrate=100000` in `/boot/firmware/config.txt` |
+
+## Erweiterungsideen
+
+- Weitere Ereignisse (Dreifachklick) als zusätzliche Typ-Codes ergänzen.
+- Long-Press-Wiederholung (Auto-Repeat) in der Firmware.
+- Pi-Skript als systemd-Dienst starten oder Ereignisse per MQTT weitergeben.
+
+## Lizenz
+
+MIT-Lizenz, siehe [LICENSE](LICENSE). Sie gilt für Firmware, Pi-Skript, Schaltplan und Dokumentation.
+
+Copyright (c) 2026 die.internauten.ch GmbH

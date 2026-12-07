@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" font-family="Segoe UI, Arial, sans-serif">
+<rect width="920" height="560" fill="#fff"/>
+<g stroke="#222" stroke-width="2" fill="none">
+<line x1="60" y1="90" x2="130" y2="90"/>
+<circle cx="130" cy="90" r="3" fill="#222"/><line x1="130" y1="90" x2="170" y2="74"/>
+<circle cx="175" cy="90" r="3" fill="#222"/><line x1="175" y1="90" x2="320" y2="90"/>
+<text x="150" y="110" font-size="12" text-anchor="middle">S0</text>
+<text x="330" y="94" font-size="12">GP10</text>
+<line x1="60" y1="135" x2="130" y2="135"/>
+<circle cx="130" cy="135" r="3" fill="#222"/><line x1="130" y1="135" x2="170" y2="119"/>
+<circle cx="175" cy="135" r="3" fill="#222"/><line x1="175" y1="135" x2="320" y2="135"/>
+<text x="150" y="155" font-size="12" text-anchor="middle">S1</text>
+<text x="330" y="139" font-size="12">GP11</text>
+<line x1="60" y1="180" x2="130" y2="180"/>
+<circle cx="130" cy="180" r="3" fill="#222"/><line x1="130" y1="180" x2="170" y2="164"/>
+<circle cx="175" cy="180" r="3" fill="#222"/><line x1="175" y1="180" x2="320" y2="180"/>
+<text x="150" y="200" font-size="12" text-anchor="middle">S2</text>
+<text x="330" y="184" font-size="12">GP12</text>
+<line x1="60" y1="225" x2="130" y2="225"/>
+<circle cx="130" cy="225" r="3" fill="#222"/><line x1="130" y1="225" x2="170" y2="209"/>
+<circle cx="175" cy="225" r="3" fill="#222"/><line x1="175" y1="225" x2="320" y2="225"/>
+<text x="150" y="245" font-size="12" text-anchor="middle">S3</text>
+<text x="330" y="229" font-size="12">GP13</text>
+<line x1="60" y1="270" x2="130" y2="270"/>
+<circle cx="130" cy="270" r="3" fill="#222"/><line x1="130" y1="270" x2="170" y2="254"/>
+<circle cx="175" cy="270" r="3" fill="#222"/><line x1="175" y1="270" x2="320" y2="270"/>
+<text x="150" y="290" font-size="12" text-anchor="middle">S4</text>
+<text x="330" y="274" font-size="12">GP14</text>
+<line x1="60" y1="315" x2="130" y2="315"/>
+<circle cx="130" cy="315" r="3" fill="#222"/><line x1="130" y1="315" x2="170" y2="299"/>
+<circle cx="175" cy="315" r="3" fill="#222"/><line x1="175" y1="315" x2="320" y2="315"/>
+<text x="150" y="335" font-size="12" text-anchor="middle">S5</text>
+<text x="330" y="319" font-size="12">GP15</text>
+<line x1="60" y1="360" x2="130" y2="360"/>
+<circle cx="130" cy="360" r="3" fill="#222"/><line x1="130" y1="360" x2="170" y2="344"/>
+<circle cx="175" cy="360" r="3" fill="#222"/><line x1="175" y1="360" x2="320" y2="360"/>
+<text x="150" y="380" font-size="12" text-anchor="middle">S6</text>
+<text x="330" y="364" font-size="12">GP16</text>
+<line x1="60" y1="405" x2="130" y2="405"/>
+<circle cx="130" cy="405" r="3" fill="#222"/><line x1="130" y1="405" x2="170" y2="389"/>
+<circle cx="175" cy="405" r="3" fill="#222"/><line x1="175" y1="405" x2="320" y2="405"/>
+<text x="150" y="425" font-size="12" text-anchor="middle">S7</text>
+<text x="330" y="409" font-size="12">GP17</text>
+<line x1="60" y1="90" x2="60" y2="440"/>
+<line x1="42" y1="440" x2="78" y2="440"/><line x1="48" y1="447" x2="72" y2="447"/><line x1="54" y1="454" x2="66" y2="454"/>
+<rect x="320" y="50" width="200" height="400" rx="8" fill="#e8f3e8"/>
+<rect x="700" y="50" width="200" height="300" rx="8" fill="#fbe9ee"/>
+</g>
+<text x="420" y="42" font-size="15" font-weight="bold" text-anchor="middle">Raspberry Pi Pico (I2C-Slave 0x42)</text>
+<text x="800" y="42" font-size="15" font-weight="bold" text-anchor="middle">Raspberry Pi (I2C-Master)</text>
+<text x="60" y="42" font-size="15" font-weight="bold" text-anchor="middle">Tasten</text>
+<text x="60" y="480" font-size="12" text-anchor="middle">GND</text>
+<text x="420" y="430" font-size="12" text-anchor="middle" fill="#555">GP10–17: INPUT_PULLUP (intern)</text>
+<g stroke-width="2" fill="none">
+<line x1="520" y1="100" x2="700" y2="100" stroke="#1565c0"/>
+<text x="510" y="104" font-size="12" text-anchor="end">GP4 (SDA)</text>
+<text x="710" y="104" font-size="12">GPIO2 (Pin 3) SDA</text>
+<line x1="520" y1="150" x2="700" y2="150" stroke="#2e7d32"/>
+<text x="510" y="154" font-size="12" text-anchor="end">GP5 (SCL)</text>
+<text x="710" y="154" font-size="12">GPIO3 (Pin 5) SCL</text>
+<line x1="520" y1="200" x2="700" y2="200" stroke="#c62828"/>
+<text x="510" y="204" font-size="12" text-anchor="end">GP6 (INT)</text>
+<text x="710" y="204" font-size="12">GPIO24 (Pin 18) INT</text>
+<line x1="520" y1="250" x2="700" y2="250" stroke="#222"/>
+<text x="510" y="254" font-size="12" text-anchor="end">GND</text>
+<text x="710" y="254" font-size="12">GND (z.B. Pin 6)</text>
+</g>
+<polygon points="690,200 678,194 678,206" fill="#c62828"/>
+<polygon points="530,200 542,194 542,206" fill="#c62828" transform="translate(0,0)" opacity="0"/>
+<text x="610" y="190" font-size="11" text-anchor="middle" fill="#c62828">aktiv LOW, solange Events im FIFO</text>
+<text x="610" y="90" font-size="11" text-anchor="middle" fill="#1565c0">I2C-Daten (bidirektional)</text>
+<text x="610" y="140" font-size="11" text-anchor="middle" fill="#2e7d32">I2C-Takt</text>
+<text x="800" y="300" font-size="11" text-anchor="middle" fill="#555">Pull-ups auf SDA/SCL</text>
+<text x="800" y="316" font-size="11" text-anchor="middle" fill="#555">sind auf dem Pi vorhanden</text>
+<text x="800" y="332" font-size="11" text-anchor="middle" fill="#555">(1,8 kΩ), 3,3-V-Pegel</text>
+<text x="460" y="520" font-size="12" text-anchor="middle" fill="#555">Optional: 100 nF parallel zu jeder Taste gegen Prellen. Beide GND verbinden.</text>
+</svg>

@@ -1,0 +1,7 @@
+"Reference","Qty","Value","DNP","Exclude from BOM","Exclude from Board","Exclude from Simulation","Exclude from Position Files","Footprint","Datasheet"
+"C1,C2,C3,C4,C5,C6,C7,C8","8","100n","","","","","${EXCLUDE_FROM_POS_FILES}","Capacitor_SMD:C_0805_2012Metric",""
+"C9","1","10u","","","","","${EXCLUDE_FROM_POS_FILES}","Capacitor_SMD:C_1206_3216Metric",""
+"D1","1","SS14","","","","","${EXCLUDE_FROM_POS_FILES}","Diode_SMD:D_SMA",""
+"J1","1","Pi_Header","","","","","${EXCLUDE_FROM_POS_FILES}","Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",""
+"SW1,SW2,SW3,SW4,SW5,SW6,SW7,SW8","8","SW_Push","","","","","${EXCLUDE_FROM_POS_FILES}","Button_Switch_THT:SW_PUSH_6mm",""
+"U1","1","Raspberry Pi Pico 2","","","","","${EXCLUDE_FROM_POS_FILES}","Module:RaspberryPi_Pico_SMD",""
