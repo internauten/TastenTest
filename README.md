@@ -19,6 +19,8 @@ Short Press, Long Press und Klick-Ende und stellt diese Ereignisse dem Pi als I2
 | [raspi/tasten.py](raspi/tasten.py) | Python-Beispiel für den Pi: liest die Ereignisse aus |
 | [hardware/](hardware/) | KiCad-Projekt (Schaltplan, Symbol, Leiterplatte) und Stückliste `BOM.csv` |
 | [schema.svg](schema.svg) | Übersichtsschema (Blockdiagramm der Verdrahtung) |
+| [firmware_esp32c6/](firmware_esp32c6/) | Firmware für die ESP32-C6-Variante (Arduino-ESP32) |
+| [hardware-esp32c6/](hardware-esp32c6/) | KiCad-Schaltplan und Stückliste der ESP32-C6-Variante |
 
 ## Funktionsweise
 
@@ -187,6 +189,47 @@ Taste 2: PRESS_START
 Taste 2: SHORT_PRESS
 Taste 2: RELEASE
 ```
+
+## Variante ESP32-C6
+
+Gleiche Funktion und gleiches I2C-Protokoll, aber mit einem **ESP32-C6-MINI-1-N4** (Modul mit 4 MB Flash und PCB-Antenne) statt des Pico.
+Schaltplan und Stückliste liegen in [hardware-esp32c6/](hardware-esp32c6/), die Firmware in [firmware_esp32c6/](firmware_esp32c6/).
+Das Pi-Skript [raspi/tasten.py](raspi/tasten.py) bleibt unverändert.
+
+> **Status:** Der Schaltplan wurde mit dem KiCad-ERC geprüft (0 Fehler, 1 Warnung `lib_symbol_mismatch` beim AP2112K, behebbar mit *Symbole aus Bibliothek aktualisieren*).
+> Die Firmware ist nicht kompiliert und **nicht auf Hardware getestet**. Eine Leiterplatte (`.kicad_pcb`) gibt es noch nicht.
+
+### Verdrahtung
+
+| Signal | ESP32-C6 | Raspberry Pi |
+|---|---|---|
+| Tasten 0–7 | IO0, IO1, IO2, IO3, IO6, IO7, IO18, IO19 gegen GND | – |
+| SDA | IO20 | GPIO2 (Pin 3) |
+| SCL | IO21 | GPIO3 (Pin 5) |
+| INT | IO22 | GPIO24 (Pin 18) |
+| BOOT-Taste (SW10) | IO9 | – |
+| USB D− / D+ (USB-C, J2) | IO12 / IO13 | – |
+| UART-Debug (J3, optional) | TXD0 / RXD0 | – |
+
+Die Strapping-Pins IO4, IO5, IO8 und IO15 bleiben frei. Alle Pegel sind 3,3 V. Der Anschluss J1 zum Pi ist wie bei der Pico-Variante belegt.
+
+### Unterschiede zur Pico-Variante
+
+- **Spannungsversorgung:** Die 5 V vom Pi (J1) und VBUS vom USB-C (J2) gehen je über eine Schottky-Diode (D1, D2) auf VSYS. Ein LDO AP2112K-3.3 (U2) erzeugt daraus 3,3 V für das Modul.
+- **Reset und Boot:** EN hat einen 10-kΩ-Pull-up und 1 µF nach GND, dazu die Reset-Taste SW9. SW10 zieht IO9 beim Reset auf GND und startet so den Download-Modus.
+- **USB-C:** Der C6 hat ein natives USB-Serial/JTAG. Ein USB-UART-Baustein ist nicht nötig. CC1 und CC2 haben je 5,1 kΩ nach GND.
+- **Tasten:** Wie beim Pico gibt es optional 100 nF parallel zu jedem Taster.
+
+### Firmware
+
+1. In der Arduino IDE den Core **esp32** von Espressif (Version 3.0 oder neuer) installieren.
+2. Board *ESP32C6 Dev Module* wählen. Für `Serial` über USB-C *USB CDC On Boot: Enabled* setzen.
+3. BOOT (SW10) gedrückt halten, kurz RESET (SW9) drücken, loslassen, dann [firmware_esp32c6/firmware_esp32c6.ino](firmware_esp32c6/firmware_esp32c6.ino) hochladen.
+4. Am Pi wie oben prüfen: `i2cdetect -y 1` muss `0x42` zeigen.
+
+Gegenüber der Pico-Firmware sind nur die Pins, der I2C-Start (`Wire.begin(Adresse, SDA, SCL, Takt)`) und der FIFO-Schutz (Spinlock statt `noInterrupts()`) geändert.
+
+> **Zu prüfen:** Beim ESP32-Core kann das Byte aus `onRequest` je nach Version erst bei der folgenden Lesung gesendet werden. Dann kommen die Ereignisse am Pi um eine Lesung verzögert an, oder das erste gelesene Byte ist `0x00`.
 
 ## Fehlersuche
 

@@ -1,0 +1,16 @@
+Referenz,Anzahl,Wert,Footprint,Bemerkung
+U1,1,ESP32-C6-MINI-1-N4,RF_Module:ESP32-C6-MINI-1,Modul mit 4 MB Flash und PCB-Antenne
+U2,1,AP2112K-3.3,Package_TO_SOT_SMD:SOT-23-5,LDO 3V3 / 600 mA
+SW1-SW8,8,Taster 6x6 mm THT,Button_Switch_THT:SW_PUSH_6mm,Tastenfeld
+SW9,1,Taster 6x6 mm THT,Button_Switch_THT:SW_PUSH_6mm,RESET (EN)
+SW10,1,Taster 6x6 mm THT,Button_Switch_THT:SW_PUSH_6mm,BOOT (IO9)
+C1-C8,8,100 nF,Capacitor_SMD:C_0805_2012Metric,optional (Entprellung parallel zu Taster)
+C9-C11,3,10 µF,Capacitor_SMD:C_1206_3216Metric,Puffer VSYS bzw. 3V3
+C12,1,100 nF,Capacitor_SMD:C_0805_2012Metric,Abblock 3V3 am Modul
+C13,1,1 µF,Capacitor_SMD:C_0805_2012Metric,EN-Verzoegerung (Power-on-Reset)
+R1,1,10 k,Resistor_SMD:R_0805_2012Metric,EN-Pull-up
+R2-R3,2,5.1 k,Resistor_SMD:R_0805_2012Metric,CC1/CC2 USB-C (Sink)
+D1-D2,2,SS14 (Schottky 1 A),Diode_SMD:D_SMA,Pi-5V bzw. USB-VBUS -> VSYS (ODER-Verknuepfung)
+J1,1,Stiftleiste 1x5 RM 2.54,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,Anschluss zum Pi
+J2,1,USB-C Buchse USB 2.0 16P,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,Flashen/Debug
+J3,1,Stiftleiste 1x3 RM 2.54,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,UART-Debug (optional)
