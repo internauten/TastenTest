@@ -1,6 +1,6 @@
 # TastenTest
 
-[![Software: MIT](https://img.shields.io/badge/Software-MIT-yellow.svg)](LICENSE) [![Hardware: CERN-OHL-P-2.0](https://img.shields.io/badge/Hardware-CERN--OHL--P--2.0-blue.svg)](hardware/LICENSE) [![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)](hardware/) [![Raspberry Pi Pico](https://img.shields.io/badge/Raspberry%20Pi-Pico%20%2F%20Pico%202-C51A4A?logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/products/raspberry-pi-pico/) [![Sponsoring](https://img.shields.io/badge/Sponsoring-%E2%99%A5-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/internauten)
+[![Software: MIT](https://img.shields.io/badge/Software-MIT-yellow.svg)](LICENSE) [![Hardware: CERN-OHL-P-2.0](https://img.shields.io/badge/Hardware-CERN--OHL--P--2.0-blue.svg)](hardware/LICENSE) [![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)](hardware/) [![Raspberry Pi Pico](https://img.shields.io/badge/Raspberry%20Pi-Pico%20%2F%20Pico%202-C51A4A?logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/products/raspberry-pi-pico/) [![ESP32-C6](https://img.shields.io/badge/Espressif-ESP32--C6-E7352C?logo=espressif&logoColor=white)](hardware-esp32c6/) [![Sponsoring](https://img.shields.io/badge/Sponsoring-%E2%99%A5-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/internauten)
 
 Tastenfeld mit 8 Tasten, das seine Ereignisse per **I2C** an einen Raspberry Pi überträgt.
 Ein Raspberry Pi Pico (oder Pico 2) liest die Tasten, entprellt sie, erkennt Klick-Beginn,
