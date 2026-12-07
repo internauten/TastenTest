@@ -1,5 +1,7 @@
 # TastenTest
 
+[![Software: MIT](https://img.shields.io/badge/Software-MIT-yellow.svg)](LICENSE) [![Hardware: CERN-OHL-P-2.0](https://img.shields.io/badge/Hardware-CERN--OHL--P--2.0-blue.svg)](hardware/LICENSE) [![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)](hardware/) [![Raspberry Pi Pico](https://img.shields.io/badge/Raspberry%20Pi-Pico%20%2F%20Pico%202-C51A4A?logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/products/raspberry-pi-pico/) [![Sponsoring](https://img.shields.io/badge/Sponsoring-%E2%99%A5-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/internauten)
+
 Tastenfeld mit 8 Tasten, das seine Ereignisse per **I2C** an einen Raspberry Pi überträgt.
 Ein Raspberry Pi Pico (oder Pico 2) liest die Tasten, entprellt sie, erkennt Klick-Beginn,
 Short Press, Long Press und Klick-Ende und stellt diese Ereignisse dem Pi als I2C-Slave bereit.
@@ -107,6 +109,20 @@ Jeder Taster verbindet seinen GPIO mit GND. Im Ruhezustand hält der **interne P
 den Pin auf HIGH, beim Drücken liegt er auf LOW. Ein 100-nF-Kondensator parallel zum Taster
 (zwischen GPIO und GND) dämpft das Prellen. Er ist optional.
 
+### Anzahl der Tasten
+
+Dieses Projekt ist für **8 Tasten** ausgelegt. Der Pico kann mehr:
+
+- **Direkt verdrahtet:** bis zu **23 Tasten**. Der Pico (und der Pico 2) bringt 26 nutzbare GPIOs heraus (GP0–GP22, GP26–GP28). Davon belegen SDA, SCL und INT drei Pins. GP23–GP25 und GP29 sind intern belegt und nicht herausgeführt.
+- **Als Matrix:** mit den 23 freien Pins z. B. 11 × 12 = 132 Tasten. Dafür braucht jede Taste eine Diode, und die Firmware muss die Matrix scannen.
+- **Mit Portexpander:** z. B. MCP23017 (16 Eingänge pro Chip) am I2C des Pico, sinnvoll nur bei sehr vielen Tasten.
+
+Grenzen des aktuellen Stands:
+
+- Das Protokoll-Byte hat nur 4 Bit für die Tasten-ID, es unterstützt daher höchstens **16 Tasten** (ID 0–15). Für mehr Tasten muss das Format geändert werden, z. B. 5 Bit ID (32 Tasten) und 3 Bit Typ (Typen bis 7).
+- Die Firmware ist auf 8 Tasten festgelegt (`BTN_PINS`, `btn[8]` und die Schleifen darüber). Das Pi-Skript wertet die ID mit `b & 0x0F` aus.
+- Schaltplan und Leiterplatte müssen für weitere Tasten erweitert werden.
+
 ### Anschluss J1 (Stiftleiste 1×5 zum Pi)
 
 | J1 | Signal | Pi-Pin |
@@ -190,6 +206,11 @@ Taste 2: RELEASE
 
 ## Lizenz
 
-MIT-Lizenz, siehe [LICENSE](LICENSE). Sie gilt für Firmware, Pi-Skript, Schaltplan und Dokumentation.
+Das Projekt steht unter zwei Lizenzen:
+
+| Bereich | Lizenz |
+|---|---|
+| Firmware (`firmware/`), Pi-Skript (`raspi/`), Dokumentation | MIT, siehe [LICENSE](LICENSE) |
+| Hardware (`hardware/`: Schaltplan, Leiterplatte, Symbol, Stückliste) | CERN Open Hardware Licence Version 2 – Permissive (CERN-OHL-P-2.0), siehe [hardware/LICENSE](hardware/LICENSE) |
 
 Copyright (c) 2026 die.internauten.ch GmbH
