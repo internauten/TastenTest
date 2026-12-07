@@ -9,7 +9,7 @@
 		(date "2026-12-06")
 		(rev "1")
 		(company "die.internauten.ch GmbH")
-		(comment 1 "Copyright (c) 2026 die.internauten.ch GmbH, MIT-Lizenz")
+		(comment 1 "Copyright (c) 2026 die.internauten.ch GmbH, CERN-OHL-P-2.0")
 	)
 	(lib_symbols
 		(symbol "Connector_Generic:Conn_01x05"
