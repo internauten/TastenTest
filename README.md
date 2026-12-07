@@ -20,6 +20,7 @@ Short Press, Long Press und Klick-Ende und stellt diese Ereignisse dem Pi als I2
 | [hardware/](hardware/) | KiCad-Projekt (Schaltplan, Symbol, Leiterplatte) und Stückliste `BOM.csv` |
 | [schema.svg](schema.svg) | Übersichtsschema (Blockdiagramm der Verdrahtung) |
 | [firmware_esp32c6/](firmware_esp32c6/) | Firmware für die ESP32-C6-Variante (Arduino-ESP32) |
+| [firmware_esp32c6_mqtt/](firmware_esp32c6_mqtt/) | ESP32-C6-Firmware mit WLAN (AutoConnect) und MQTT zusätzlich zu I2C |
 | [hardware-esp32c6/](hardware-esp32c6/) | KiCad-Projekt (Schaltplan, Leiterplatte) und Stückliste der ESP32-C6-Variante |
 
 ## Funktionsweise
@@ -240,6 +241,23 @@ Die Strapping-Pins IO4, IO5, IO8 und IO15 bleiben frei. Alle Pegel sind 3,3 V. D
 Gegenüber der Pico-Firmware sind nur die Pins, der I2C-Start (`Wire.begin(Adresse, SDA, SCL, Takt)`) und der FIFO-Schutz (Spinlock statt `noInterrupts()`) geändert.
 
 > **Zu prüfen:** Beim ESP32-Core kann das Byte aus `onRequest` je nach Version erst bei der folgenden Lesung gesendet werden. Dann kommen die Ereignisse am Pi um eine Lesung verzögert an, oder das erste gelesene Byte ist `0x00`.
+
+### Variante mit WLAN und MQTT
+
+[firmware_esp32c6_mqtt/](firmware_esp32c6_mqtt/) sendet jedes Ereignis zusätzlich per **MQTT**. I2C und INT laufen unverändert weiter, das Pi-Skript bleibt nutzbar. Auf der Hardware ändert sich nichts.
+
+- **WLAN-Einrichtung:** Mit der Bibliothek [AutoConnect](https://github.com/Hieromon/AutoConnect) (Hieromon). Hat der ESP32 keine Zugangsdaten oder keine Verbindung, öffnet er den Access Point `TastenTest-Setup` (Passwort `tastentest`) mit Captive Portal. Dort wählst du das WLAN. Im Menü **MQTT** trägst du Broker, Port, Benutzer, Passwort und Topic-Präfix ein. Alles liegt im Flash. Später ist die Seite unter `http://<IP>/_ac` erreichbar.
+- **MQTT:** Mit [PubSubClient](https://github.com/knolleary/pubsubclient), ohne TLS.
+
+| Topic | Payload |
+|---|---|
+| `<Präfix>/key/<ID 0–7>` | `PRESS_START`, `SHORT_PRESS`, `LONG_PRESS`, `RELEASE` oder `DOUBLE_CLICK` |
+| `<Präfix>/status` | `online` (retained), Last Will `offline` |
+
+- **Entkopplung:** WLAN und MQTT laufen in einem eigenen Task. Tasten und I2C arbeiten auch ohne WLAN weiter. Ereignisse ohne MQTT-Verbindung werden verworfen und nicht nachgeliefert.
+- **Bibliotheken** im Library Manager der Arduino IDE: `AutoConnect` und `PubSubClient`.
+
+> **Nicht geprüft:** Die Firmware ist nicht kompiliert und nicht getestet. AutoConnect (letzte Version 1.4.2) ist nach meiner Recherche nirgends als kompatibel mit dem ESP32-C6 und dem Arduino-Core 3.x bestätigt. Der C6 braucht Core 3.x. Falls das Kompilieren oder der WLAN-Start scheitert, liegt es wahrscheinlich daran.
 
 ## Fehlersuche
 
